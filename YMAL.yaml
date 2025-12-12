@@ -1,0 +1,116 @@
+YMAL
+name: CI/CD Microservice Deployment
+
+on:
+  # 1. Trigger CI on every push to a feature branch (to check code quality)
+  push:
+    branches:
+      - 'feature/**'
+  # 2. Trigger CD only on the final merge to the main branch
+  push:
+    branches:
+      - main
+  # 3. Also run CI/CD checks when a Pull Request is opened against main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  # === JOB 1: Continuous Integration (CI) ===
+  ci:
+    name: Build and Test
+    runs-on: ubuntu-latest
+    steps:
+      # Step 1: Checkout the source code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Install dependencies (Example for Node.js microservice)
+      - name: Setup Node.js Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm' # Caching dependencies speeds up subsequent runs
+
+      - name: Install Dependencies
+        run: npm install
+
+      # Step 3: Linting and Testing
+      - name: Run Tests and Linter
+        run: |
+          npm run lint
+          npm test
+          
+      # If CI passes, the pipeline proceeds to CD (only for 'main' branch push)
+      
+  # === JOB 2: Continuous Deployment (CD) ===
+  cd:
+    name: Deploy to Linux Server
+    runs-on: ubuntu-latest
+    # This job only runs if the CI job passed AND the trigger was a push to 'main'
+    needs: ci
+    if: github.ref == 'refs/heads/main' && success()
+    steps:
+      - name: Run Deployment Script on Server via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            # Execute the deployment shell script on the remote server
+            /usr/local/bin/deploy.sh
+
+
+
+            #!/bin/bash
+
+# --- Configuration Variables ---
+SERVICE_NAME="microservice-api"
+GIT_REPO_PATH="/opt/apps/$SERVICE_NAME"
+LOG_DIR="/var/log/$SERVICE_NAME"
+USER="appuser" # The dedicated low-privilege service user
+
+echo "--- Starting Deployment for $SERVICE_NAME ---"
+
+# 1. Pull latest code
+echo "1. Pulling latest code from main branch..."
+cd $GIT_REPO_PATH || { echo "Error: Directory not found"; exit 1; }
+
+# Ensure the appuser can pull the code (using its SSH key/credentials)
+sudo -u $USER git pull origin main
+
+# Check if the pull was successful
+if [ $? -ne 0 ]; then
+    echo "ERROR: Git pull failed. Aborting deployment."
+    exit 1
+fi
+
+# 2. Stop and Restart services (using systemd)
+echo "2. Restarting $SERVICE_NAME service..."
+# Use systemctl to restart the application service
+sudo systemctl restart $SERVICE_NAME
+
+# Check service status to ensure successful restart
+if sudo systemctl is-active --quiet $SERVICE_NAME; then
+    echo "$SERVICE_NAME restarted successfully."
+else
+    echo "ERROR: $SERVICE_NAME failed to restart. Check system logs."
+    # Optionally, rollback or send an alert here
+    exit 1
+fi
+
+# 3. Manage logs (Log Rotation and Cleanup)
+echo "3. Managing logs..."
+# Check for log directory and create if needed (owned by the appuser)
+if [ ! -d "$LOG_DIR" ]; then
+    echo "Creating log directory: $LOG_DIR"
+    sudo mkdir -p $LOG_DIR
+    sudo chown $USER:$USER $LOG_DIR
+fi
+
+# Example Log Rotation via logrotate (Assumes logrotate config is set up)
+# Trigger logrotate to ensure old logs are archived and compressed
+sudo logrotate -f /etc/logrotate.d/$SERVICE_NAME
+
+echo "--- Deployment Complete ---"
