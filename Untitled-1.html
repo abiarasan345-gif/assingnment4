@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore - E-commerce Product Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Header & Navigation */
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .search-bar input {
+            padding: 0.6rem 1rem;
+            border: none;
+            border-radius: 4px;
+            width: 200px;
+            font-size: 0.9rem;
+        }
+
+        .search-bar button {
+            padding: 0.6rem 1rem;
+            background-color: #764ba2;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+
+        .search-bar button:hover {
+            background-color: #5a3a7e;
+        }
+
+        /* Main Content */
+        main {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Product Section */
+        section {
+            margin-bottom: 3rem;
+        }
+
+        section h2 {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: #333;
+            text-align: center;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        article {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        article:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f0e7ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 3rem;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .product-description {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .rating {
+            color: #ffc107;
+            font-size: 0.9rem;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 0.8rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+
+        .add-to-cart:hover {
+            transform: scale(1.02);
+        }
+
+        .add-to-cart:active {
+            transform: scale(0.98);
+        }
+
+        /* Footer */
+        footer {
+            background: #222;
+            color: #eee;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-section h4 {
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+            color: #bbb;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: #667eea;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: #667eea;
+            border-radius: 50%;
+            color: white;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+
+        .social-links a:hover {
+            background-color: #764ba2;
+        }
+
+        .footer-bottom {
+            background: #111;
+            text-align: center;
+            padding: 1.5rem;
+            border-top: 1px solid #333;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .search-bar input {
+                width: 120px;
+            }
+
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 1.5rem;
+            }
+
+            main {
+                margin: 2rem auto;
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .search-bar {
+                width: 100%;
+            }
+
+            .search-bar input {
+                flex: 1;
+                width: auto;
+            }
+
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header & Navigation -->
+    <header>
+        <nav>
+            <a href="#" class="brand">TechStore</a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#products">Products</a></li>
+                <li><a href="#cart">Cart</a></li>
+                <li><a href="#profile">Profile</a></li>
+            </ul>
+            <div class="search-bar">
+                <input type="text" placeholder="Search products...">
+                <button type="button">Search</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <div class="hero">
+            <h1>Welcome to TechStore</h1>
+            <p>Discover the latest technology products at amazing prices</p>
+        </div>
+
+        <!-- Product Listing Section -->
+        <section id="products">
+            <h2>Featured Products</h2>
+            <div class="product-grid">
+                <!-- Product Card 1 -->
+                <article>
+                    <div class="product-image">📱</div>
+                    <div class="product-info">
+                        <h3>Wireless Headphones</h3>
+                        <p class="product-description">Premium noise-cancelling headphones with 30-hour battery life</p>
+                        <div class="product-meta">
+                            <span class="price">$199.99</span>
+                            <span class="rating">★★★★★ (245)</span>
+                        </div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </article>
+
+                <!-- Product Card 2 -->
+                <article>
+                    <div class="product-image">⌚</div>
+                    <div class="product-info">
+                        <h3>Smart Watch Pro</h3>
+                        <p class="product-description">Advanced fitness tracking with heart rate monitor</p>
+                        <div class="product-meta">
+                            <span class="price">$299.99</span>
+                            <span class="rating">★★★★☆ (189)</span>
+                        </div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </article>
+
+                <!-- Product Card 3 -->
+                <article>
+                    <div class="product-image">📷</div>
+                    <div class="product-info">
+                        <h3>Digital Camera</h3>
+                        <p class="product-description">4K video recording with 50MP sensor</p>
+                        <div class="product-meta">
+                            <span class="price">$599.99</span>
+                            <span class="rating">★★★★★ (156)</span>
+                        </div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </article>
+
+                <!-- Product Card 4 -->
+                <article>
+                    <div class="product-image">💻</div>
+                    <div class="product-info">
+                        <h3>Portable Charger</h3>
+                        <p class="product-description">20000mAh capacity, charges 3 devices simultaneously</p>
+                        <div class="product-meta">
+                            <span class="price">$49.99</span>
+                            <span class="rating">★★★★★ (512)</span>
+                        </div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </article>
+
+                <!-- Product Card 5 -->
+                <article>
+                    <div class="product-image">🎧</div>
+                    <div class="product-info">
+                        <h3>Bluetooth Speaker</h3>
+                        <p class="product-description">360° sound with waterproof design</p>
+                        <div class="product-meta">
+                            <span class="price">$149.99</span>
+                            <span class="rating">★★★★☆ (298)</span>
+                        </div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </article>
+
+                <!-- Product Card 6 -->
+                <article>
+                    <div class="product-image">🖥️</div>
+                    <div class="product-info">
+                        <h3>4K Monitor</h3>
+                        <p class="product-description">27-inch display with HDR support</p>
+                        <div class="product-meta">
+                            <span class="price">$449.99</span>
+                            <span class="rating">★★★★★ (134)</span>
+                        </div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <!-- About Section -->
+            <section class="footer-section">
+                <h4>About TechStore</h4>
+                <p>Your trusted source for premium technology products and electronics since 2015.</p>
+            </section>
+
+            <!-- Quick Links -->
+            <section class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#contact">Contact Us</a></li>
+                    <li><a href="#shipping">Shipping Info</a></li>
+                    <li><a href="#returns">Returns Policy</a></li>
+                </ul>
+            </section>
+
+            <!-- Customer Support -->
+            <section class="footer-section">
+                <h4>Customer Support</h4>
+                <ul>
+                    <li><a href="#faq">FAQ</a></li>
+                    <li><a href="#warranty">Warranty</a></li>
+                    <li><a href="#track">Track Order</a></li>
+                    <li><a href="#support">Support Center</a></li>
+                </ul>
+            </section>
+
+            <!-- Social Links -->
+            <section class="footer-section">
+                <h4>Follow Us</h4>
+                <div class="social-links">
+                    <a href="#facebook" aria-label="Facebook">f</a>
+                    <a href="#twitter" aria-label="Twitter">𝕏</a>
+                    <a href="#instagram" aria-label="Instagram">@</a>
+                    <a href="#linkedin" aria-label="LinkedIn">in</a>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer Bottom -->
+        <div class="footer-bottom">
+            <p>&copy; 2025 TechStore. All rights reserved. | <a href="#privacy" style="color: #667eea;">Privacy Policy</a> | <a href="#terms" style="color: #667eea;">Terms of Service</a></p>
+        </div>
+    </footer>
+</body>
+</html>
